@@ -48,10 +48,10 @@ teams = games['away_team'].unique().tolist()
 divisions = set(team_divisions.values())
 print(divisions)
 
-standings = pd.DataFrame({"team": teams,"w": 0,"l": 0,"t": 0}).set_index("team")
-standings["div"] = standings.index.map(team_divisions)
+full_standings = pd.DataFrame({"team": teams,"w": 0,"l": 0,"t": 0}).set_index("team")
+full_standings["div"] = full_standings.index.map(team_divisions)
 
-standings = standings
+standings = full_standings
 
 games = games[["away_team","home_team","away_score","home_score"]]
 
@@ -60,25 +60,25 @@ games = games[["away_team","home_team","away_score","home_score"]]
 for _,row in games.iterrows():
     away,home = row["away_team"],row["home_team"]
     if row['away_score'] > row['home_score']:
-        standings.loc[away,"w"] += 1
-        standings.loc[home,"l"] += 1
+        full_standings.loc[away,"w"] += 1
+        full_standings.loc[home,"l"] += 1
     elif row['home_score'] > row['away_score']:
-        standings.loc[away,"l"] += 1
-        standings.loc[home,"w"] += 1
+        full_standings.loc[away,"l"] += 1
+        full_standings.loc[home,"w"] += 1
     elif row['home_score'] == row['away_score']:
-        standings.loc[away,"t"] += 1
-        standings.loc[home,"t"] += 1
+        full_standings.loc[away,"t"] += 1
+        full_standings.loc[home,"t"] += 1
     else:
         raise TypeError('Could not evaluate the scores of the game.')
 
-standings = standings.sort_values(["w","t"],ascending=False)
-print(standings)
+full_standings = full_standings.sort_values(["w","t"],ascending=False)
+print(full_standings)
 
 division_tables = {}
 
 for division in sorted(divisions):
     division_tables[division] = (
-        standings[standings["div"] == division]
+        full_standings[full_standings["div"] == division]
         .drop(columns="div")
         .sort_values(["w","t"],ascending=False)
     )
