@@ -75,13 +75,13 @@ print(full_standings)
 
 division_tables = {}
 
-for division in sorted(divisions):
-    division_tables[division] = (
-        full_standings[full_standings["div"] == division]
-        .drop(columns="div")
-        .sort_values(["w","t"],ascending=False)
-    )
+# for division in sorted(divisions):
+#     division_tables[division] = (
+#         full_standings[full_standings["div"] == division]
+#         .drop(columns="div")
+#         .sort_values(["w","t"],ascending=False)
+#     )
 
-for name,table in division_tables.items():
-    print(f"\n{name}")
-    print(table)
+# for name,table in division_tables.items():
+#     print(f"\n{name}")
+#     print(table)

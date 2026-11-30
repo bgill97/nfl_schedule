@@ -1,5 +1,5 @@
 import pandas as pd
-from fetch_standings import divisions, division_tables, full_standings
+from fetch_standings import divisions, full_standings
 
 divisions_df = pd.DataFrame(divisions)
 
@@ -65,6 +65,5 @@ for _,row in team_division_rotation.iterrows():
         raise ValueError(f"Could not map team {row['team']} to rotation.")
 
 team_division_rotation['rotation'] = rotations
-
 
 print(team_division_rotation)
