@@ -1,5 +1,5 @@
 import pandas as pd
-from fetch_standings import divisions
+from fetch_standings import divisions, division_tables, full_standings
 
 divisions_df = pd.DataFrame(divisions)
 
@@ -48,5 +48,23 @@ divisions_df.loc[divisions_df['div'] == "NFCW","inter_con_one"] = 2
 divisions_df.loc[divisions_df['div'] == "NFCN","inter_con_one"] = 3
 divisions_df.loc[divisions_df['div'] == "NFCS","inter_con_one"] = 4
 
+team_division_rotation = full_standings
+team_division_rotation.reset_index(inplace=True)
 
-print(divisions_df)
+rotations = []
+
+rotation_alpha = ['NE','NYJ','CIN','BAL','JAX','TEN','KC','LAC','NYG','DAL','CHI','DET','CAR','ATL','SF','ARI']
+rotation_beta = ['BUF','MIA','PIT','CLE','HOU','IND','DEN','LV','PHI','WAS','MIN','GB','NO','TB','SEA','LA']
+
+for _,row in team_division_rotation.iterrows():
+    if row["team"] in rotation_alpha:
+        rotations.append('alpha')
+    elif row["team"] in rotation_beta:
+        rotations.append('beta')
+    else:
+        raise ValueError(f"Could not map team {row['team']} to rotation.")
+
+team_division_rotation['rotation'] = rotations
+
+
+print(team_division_rotation)

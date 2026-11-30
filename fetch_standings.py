@@ -46,7 +46,6 @@ team_divisions = {
 
 teams = games['away_team'].unique().tolist()
 divisions = set(team_divisions.values())
-print(divisions)
 
 full_standings = pd.DataFrame({"team": teams,"w": 0,"l": 0,"t": 0}).set_index("team")
 full_standings["div"] = full_standings.index.map(team_divisions)
