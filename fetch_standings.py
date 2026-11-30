@@ -71,7 +71,6 @@ for _,row in games.iterrows():
         raise TypeError('Could not evaluate the scores of the game.')
 
 full_standings = full_standings.sort_values(["w","t"],ascending=False)
-print(full_standings)
 
 division_tables = {}
 
