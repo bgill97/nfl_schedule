@@ -1,10 +1,48 @@
+import numpy as np
 from division_mapping import team_division_rotation, divisions_df
+from fetch_standings import full_standings
 
-print(team_division_rotation)
-print(divisions_df)
+print(f"Team division rotation: {team_division_rotation}")
+print(f"Divisions df: {divisions_df}")
 
 def gather_opponents(team):
-    division = divisions_df.loc[divisions_df["team"] == team,"div"].iloc[0]
-    print(division)
+    opponents_list = []
 
-gather_opponents("MIN")
+    own_division = team_division_rotation.loc[team_division_rotation["team"] == team,"div"].iloc[0]
+
+    #Might make sense to repeat this block as a function, since it will be called three times in total
+    own_division_standings = team_division_rotation[team_division_rotation["div"] == own_division]
+    division_standing = np.where(own_division_standings["team"] == team)[0][0]
+    division_standing = division_standing.astype(int)
+    division_standing = division_standing + 1
+
+    intra_con_full_div_num = divisions_df.loc[divisions_df["div"] == own_division,"intra_con_full"].iloc[0]
+    intra_con_full_div_match = divisions_df.loc[(divisions_df["intra_con_full"] == intra_con_full_div_num) & (divisions_df["div"] != own_division),"div"].iloc[0]
+
+    inter_con_full_div_num = divisions_df.loc[divisions_df["div"] == own_division,"inter_con_full"].iloc[0]
+    inter_con_full_div_match = divisions_df.loc[(divisions_df["inter_con_full"] == inter_con_full_div_num) & (divisions_df["div"] != own_division),"div"].iloc[0]
+
+    inter_con_one_div_num = divisions_df.loc[divisions_df["div"] == own_division,"inter_con_one"].iloc[0]
+    inter_con_one_div_match = divisions_df.loc[(divisions_df["inter_con_one"] == inter_con_one_div_num) & (divisions_df["div"] != own_division),"div"].iloc[0]
+    
+    print(f"Division: {own_division}")
+    print(f"Intra con full match: {intra_con_full_div_match}")
+    print(f"Inter con full match: {inter_con_full_div_match}")
+    print(f"Inter con one match: {inter_con_one_div_match}")
+    print(f"Division standing: {division_standing}")
+
+    intra_con_full_opponents = team_division_rotation.loc[team_division_rotation["div"] == intra_con_full_div_match,"team"]
+    opponents_list.extend(intra_con_full_opponents.tolist())
+
+    inter_con_full_opponents = team_division_rotation.loc[team_division_rotation["div"] == inter_con_full_div_match,"team"]
+    opponents_list.extend(inter_con_full_opponents.tolist())
+
+    division_opponents = team_division_rotation.loc[(team_division_rotation["div"] == own_division) & (team_division_rotation["team"] != team),"team"]
+    division_opponents = division_opponents.repeat(2)
+    opponents_list.extend(division_opponents.tolist())
+
+    inter_con_one_opponent = None
+
+    print(f"Opponents list: {opponents_list}")
+
+gather_opponents("SF")
