@@ -45,4 +45,4 @@ def gather_opponents(team):
 
     print(f"Opponents list: {opponents_list}")
 
-gather_opponents("SF")
+gather_opponents("CLE")
