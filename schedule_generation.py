@@ -28,6 +28,7 @@ def get_matching_division_standing_opponents(team):
 
     nth_place_teams = team_division_rotation.groupby("div",as_index=False).nth(own_division_standing-1)
     nth_place_teams = nth_place_teams[(nth_place_teams["div"] != own_division) & (nth_place_teams["div"] != inter_con_one_matching_div) & (nth_place_teams["div"].str[0] == own_division[0]) & (nth_place_teams["div"] != intra_con_full_div_match)]
+    #intra_con_full_div_match needs to be defined in this function to be called
     print(nth_place_teams)
 
     #need to grab two teams from intraconference with same standing, excluding the intra con full division
