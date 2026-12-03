@@ -5,8 +5,6 @@ from fetch_standings import full_standings
 print(f"Team division rotation: {team_division_rotation}")
 print(f"Divisions df: {divisions_df}")
 
-schedule_team = input("Enter a team: ")
-
 
 def get_rotational_opponents(team):
     rotational_opponents_list = []
@@ -28,7 +26,8 @@ def get_rotational_opponents(team):
 
     inter_con_one_div_num = divisions_df.loc[divisions_df["div"] == own_division,"inter_con_one"].iloc[0]
     inter_con_one_div_match = divisions_df.loc[(divisions_df["inter_con_one"] == inter_con_one_div_num) & (divisions_df["div"] != own_division),"div"].iloc[0]
-    
+
+    print(f"Team: {team}")
     print(f"Division: {own_division}")
     print(f"Intra con full match: {intra_con_full_div_match}")
     print(f"Inter con full match: {inter_con_full_div_match}")
@@ -84,8 +83,10 @@ def get_matching_division_standing_opponents(team):
     #inter_con_one_matching_div_standing = divisions_df.loc[divisions_df["div"] == own_division,"inter_con_one"].iloc[0]
     return matching_standing_opponents
 
-get_rotational_opponents(schedule_team)
-get_matching_division_standing_opponents(schedule_team)
-
-all_opponents = get_rotational_opponents(schedule_team) + get_matching_division_standing_opponents(schedule_team)
-print(all_opponents)
+for team in team_division_rotation["team"]:
+    rotational_opponents = get_rotational_opponents(team)
+    matching_division_standing_opponents = get_matching_division_standing_opponents(team)
+    print(f"Rotational opponents for {team}: {rotational_opponents}")
+    print(f"Matching division standing opponents for {team}: {matching_division_standing_opponents}")
+    all_opponents = rotational_opponents + matching_division_standing_opponents
+    print(f"All opponents for {team}: {all_opponents}")
