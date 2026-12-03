@@ -41,20 +41,29 @@ def determine_home_away():
         print(f"Rotation: {rotation}")
         print(f"Intra con full div away: {intra_con_full_div_away}")
         print(f"Inter con full div away: {inter_con_full_div_away}")
+        print("________________________________________________")
 
         updated_opponents = []
+        seen = set()
 
         for opponent in opponents:
             opponent_rotation = team_division_rotation.loc[team_division_rotation["team"] == opponent,"rotation"].iloc[0]
-            print(f"Opponent rotation: {opponent_rotation}")
-            if opponent_rotation == intra_con_full_div_away:
+            opponent_division = team_division_rotation.loc[team_division_rotation["team"] == opponent,"div"].iloc[0]
+            print(f"Opponent: {opponent}")
+            print(f"Opponent division: {opponent_division}")
+            print("________________________________________________")
+            if opponent_rotation in (intra_con_full_div_away,inter_con_full_div_away):
                 updated_opponents.append('@' + opponent)
-            elif opponent_rotation == inter_con_full_div_away:
-                updated_opponents.append('@' + opponent)
+            elif opponent_division == division:
+                if opponent in seen:
+                    updated_opponents.append('@' + opponent)
+                else:
+                    updated_opponents.append(opponent)
+                seen.add(opponent)
             else:
                 updated_opponents.append(opponent)
 
-            opponents_by_team[team] = updated_opponents
+        opponents_by_team[team] = updated_opponents
 
 determine_home_away()
 print(opponents_by_team)
