@@ -1,4 +1,5 @@
 import numpy as np
+import json
 from division_mapping import team_division_rotation, divisions_df
 from fetch_standings import full_standings
 
@@ -83,10 +84,16 @@ def get_matching_division_standing_opponents(team):
     #inter_con_one_matching_div_standing = divisions_df.loc[divisions_df["div"] == own_division,"inter_con_one"].iloc[0]
     return matching_standing_opponents
 
+opponents_by_team = {}
+
 for team in team_division_rotation["team"]:
     rotational_opponents = get_rotational_opponents(team)
     matching_division_standing_opponents = get_matching_division_standing_opponents(team)
     print(f"Rotational opponents for {team}: {rotational_opponents}")
     print(f"Matching division standing opponents for {team}: {matching_division_standing_opponents}")
     all_opponents = rotational_opponents + matching_division_standing_opponents
+    opponents_by_team[team] = all_opponents
     print(f"All opponents for {team}: {all_opponents}")
+
+with open("opponents_by_team.json","w") as f:
+    json.dump(opponents_by_team,f,indent=2)

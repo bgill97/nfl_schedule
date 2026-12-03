@@ -60,9 +60,9 @@ rotation_beta = ['BUF','MIA','PIT','CLE','HOU','IND','DEN','LV','PHI','WAS','MIN
 
 for _,row in team_division_rotation.iterrows():
     if row["team"] in rotation_alpha:
-        rotations.append('alpha')
+        rotations.append(row["div"] + "_alpha")
     elif row["team"] in rotation_beta:
-        rotations.append('beta')
+        rotations.append(row["div"] + "_beta")
     else:
         raise ValueError(f"Could not map team {row['team']} to rotation.")
 
