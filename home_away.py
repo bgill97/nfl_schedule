@@ -3,7 +3,7 @@ import json
 from division_mapping import team_division_rotation, divisions_df
 from fetch_standings import full_standings
 #importing json opponent list for each team
-from opponent_generation import f
+from opponent_generation import f,get_rotational_opponents
 
 away_full_div_mapping = {
     "AFCE_alpha": ["AFCS_beta","NFCE_beta"],
@@ -33,6 +33,7 @@ for team in opponents_by_team:
 def determine_home_away():
     for team,opponents in opponents_by_team.items():
         division = team_division_rotation.loc[team_division_rotation["team"] == team,"div"].iloc[0]
+        conference = division[:3]
         rotation = team_division_rotation.loc[team_division_rotation["team"] == team,"rotation"].iloc[0]
         intra_con_full_div_away = away_full_div_mapping[rotation][0]
         inter_con_full_div_away = away_full_div_mapping[rotation][1]
@@ -49,9 +50,10 @@ def determine_home_away():
         for opponent in opponents:
             opponent_rotation = team_division_rotation.loc[team_division_rotation["team"] == opponent,"rotation"].iloc[0]
             opponent_division = team_division_rotation.loc[team_division_rotation["team"] == opponent,"div"].iloc[0]
-            print(f"Opponent: {opponent}")
-            print(f"Opponent division: {opponent_division}")
-            print("________________________________________________")
+            opponent_conference = opponent_division[:3]
+            # print(f"Opponent: {opponent}")
+            # print(f"Opponent division: {opponent_division}")
+            # print("________________________________________________")
             if opponent_rotation in (intra_con_full_div_away,inter_con_full_div_away):
                 updated_opponents.append('@' + opponent)
             elif opponent_division == division:
@@ -60,6 +62,11 @@ def determine_home_away():
                 else:
                     updated_opponents.append(opponent)
                 seen.add(opponent)
+            elif conference != opponent_conference and opponent_division != inter_con_full_div_away[:4]:
+                if conference == 'NFC':
+                    updated_opponents.append('@' + opponent)
+                else:
+                    updated_opponents.append(opponent)
             else:
                 updated_opponents.append(opponent)
 
