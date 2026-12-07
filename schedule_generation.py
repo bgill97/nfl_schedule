@@ -36,6 +36,9 @@ for key in opponents_by_team:
         else:
             selected_opponents.append(matchup)
             opponent_list.remove(matchup)
+
+            
+
             if matchup[:1] == '@':
                 away = team
                 home = opponent
