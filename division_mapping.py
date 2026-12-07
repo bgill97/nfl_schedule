@@ -48,8 +48,6 @@ divisions_df.loc[divisions_df['div'] == "NFCW","inter_con_one"] = 2
 divisions_df.loc[divisions_df['div'] == "NFCN","inter_con_one"] = 3
 divisions_df.loc[divisions_df['div'] == "NFCS","inter_con_one"] = 4
 
-print(divisions_df)
-
 team_division_rotation = full_standings
 team_division_rotation.reset_index(inplace=True)
 

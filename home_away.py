@@ -37,9 +37,6 @@ away_intra_con_same_standing_mapping = {
 with open("opponents_by_team.json") as f:
     opponents_by_team = json.load(f)
 
-for team in opponents_by_team:
-    print(f"List of teams: {team}")
-
 def determine_home_away():
     for team,opponents in opponents_by_team.items():
         division = team_division_rotation.loc[team_division_rotation["team"] == team,"div"].iloc[0]
@@ -86,5 +83,8 @@ def determine_home_away():
 
         opponents_by_team[team] = updated_opponents
 
+print("Fetching home/away rotations for all 32 NFL teams")
+print("________________________________________________")
 determine_home_away()
+print("All opponents with home/away designations:\n")
 print(opponents_by_team)

@@ -2,6 +2,8 @@ import pandas as pd
 
 pd.set_option('display.max_columns', None)
 
+print("Fetching standings...")
+
 url = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
 games = pd.read_csv(url)
 games = games[games["season"] == 2026]
@@ -73,6 +75,8 @@ for _,row in games.iterrows():
 full_standings = full_standings.sort_values(["w","t"],ascending=False)
 
 division_tables = {}
+
+print(full_standings)
 
 # for division in sorted(divisions):
 #     division_tables[division] = (
