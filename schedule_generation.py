@@ -24,8 +24,33 @@ assert len(games) == 272, f"Total games retrieved = {len(games)}. Expected 272 g
 teams = sorted(opponents_by_team)
 weeks = range(1,19)
 bye_weeks = [w for w in range(5,15) if w != 12]
+
 games_by_team = {t: [i for i, (a, h) in enumerate(games) if t in (a, h)] for t in teams}
 print(games_by_team)
+
+#model
+model = cp_model.CpModel()
+x = {(i,w): model.new_bool_var(f"g{i}_w{w}") for i in range(len(games)) for w in weeks}
+bye = {(t, w): model.new_bool_var(f"bye_{t}_{w}") for t in teams for w in weeks}
+
+#every game played once
+for i in range(len(games)):
+    model.add_exactly_one([x[i, w] for w in weeks])
+
+for t in teams:
+    for w in weeks:
+        #a week has one of two results for a given team: a game or a bye
+        model.add_exactly_one([x[i, w] for i in games_by_team[t]] + [bye[t, w]])
+        if w not in bye_weeks:
+            model.add(bye[t, w] == 0)
+    # one bye per team
+    model.add_exactly_one([bye[t, w] for w in bye_weeks])
+
+# at most four teams on bye in a given week
+for w in bye_weeks:
+    model.add(sum(bye[t, w] for t in teams) <= 4)
+
+
 
 # for week in range (1,19):
 #     seen = set()
