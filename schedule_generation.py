@@ -5,8 +5,6 @@ from home_away import opponents_by_team
 
 cols = ["week","broadcast","time","away",'@',"home"]
 
-full_schedule = pd.DataFrame(columns=cols)
-
 #convert to dictionary
 opponents_by_team = dict(opponents_by_team)
 
@@ -46,9 +44,41 @@ for t in teams:
     # one bye per team
     model.add_exactly_one([bye[t, w] for w in bye_weeks])
 
-# at most four teams on bye in a given week
+# at most six teams on bye in a given week
 for w in bye_weeks:
-    model.add(sum(bye[t, w] for t in teams) <= 4)
+    model.add(sum(bye[t, w] for t in teams) <= 6)
+
+
+#solver
+
+solver = cp_model.CpSolver()
+solver.parameters.max_time_in_seconds = 60
+solver.parameters.random_seed = 7
+status = solver.Solve(model)
+if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+    raise SystemExit("No feasible schedule found.")
+
+#output
+
+rows = []
+for i, (away,home) in enumerate(games):
+    for w in weeks:
+        if solver.Value(x[i, w]):
+            rows.append([w, 'TBD', 'TBD', away, '@', home])
+for t in teams:
+    for w in bye_weeks:
+        if solver.Value(bye[t, w]):
+            rows.append([w,'-', '-', t, 'BYE', '-'])
+
+full_schedule = pd.DataFrame(rows, columns=["week","broadcast","time","away","@","home"])
+print(full_schedule.sort_values(["week","away"],ascending=True).to_string(index=False))
+
+counts = pd.concat([full_schedule["away"], full_schedule["home"]]).value_counts()
+print(counts[counts != 18])
+
+#Constraints needed
+# No more than three road games in a row
+#Divisional games in week 18
 
 
 
