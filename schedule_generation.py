@@ -2,6 +2,7 @@ import pandas as pd
 import random as rand
 from ortools.sat.python import cp_model
 from home_away import opponents_by_team
+from fetch_standings import full_standings
 
 cols = ["week","broadcast","time","away",'@',"home"]
 
@@ -17,6 +18,7 @@ for team,opponents in opponents_by_team.items():
             games.add((opponent,team))
 
 games = sorted(games)
+print(games)
 assert len(games) == 272, f"Total games retrieved = {len(games)}. Expected 272 games."
 
 teams = sorted(opponents_by_team)
@@ -49,6 +51,18 @@ for w in bye_weeks:
     model.add(sum(bye[t, w] for t in teams) <= 6)
 
 
+#division games in week 18
+team_div = dict(zip(full_standings["team"], full_standings["div"]))
+assert set(team_div) == set(opponents_by_team), "team abbreviations don't match"
+assert all(list(team_div.values()).count(d) == 4 for d in set(team_div.values()))
+
+last_week = 18
+for i, (a,h) in enumerate(games):
+    if team_div[a] != team_div[h]:
+        model.add(x[i,last_week] == 0)
+
+
+
 #solver
 
 solver = cp_model.CpSolver()
@@ -73,12 +87,12 @@ for t in teams:
 full_schedule = pd.DataFrame(rows, columns=["week","broadcast","time","away","@","home"])
 print(full_schedule.sort_values(["week","away"],ascending=True).to_string(index=False))
 
-counts = pd.concat([full_schedule["away"], full_schedule["home"]]).value_counts()
-print(counts[counts != 18])
-
 #Constraints needed
 # No more than three road games in a row
-#Divisional games in week 18
+# Divisional games in week 18
+# Can't do SNF or MNF into TNF
+# NYG/NYJ and LAC/LA can't be home on the same day
+# can't play same opponent on consecutive weeks
 
 
 
