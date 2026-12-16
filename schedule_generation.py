@@ -61,6 +61,19 @@ for i, (a,h) in enumerate(games):
     if team_div[a] != team_div[h]:
         model.add(x[i,last_week] == 0)
 
+# no more than three straight road games at a time
+
+#for each team, index of the game where they are away
+away_idx = {t: [i for i, (a, h) in enumerate(games) if a == t] for t in teams}
+print(f"Away index: {away_idx}")
+
+#number of away games team t plays in week w
+is_away = {(t, w): sum(x[i, w] for i in away_idx[t]) for t in teams for w in weeks}
+
+#window
+for t in teams:
+    for start in range(1,16):
+        model.add(sum(is_away[t,w] for w in range(start, start + 4)) <= 3)
 
 
 #solver
@@ -86,6 +99,7 @@ for t in teams:
 
 full_schedule = pd.DataFrame(rows, columns=["week","broadcast","time","away","@","home"])
 print(full_schedule.sort_values(["week","away"],ascending=True).to_string(index=False))
+
 
 #Constraints needed
 # No more than three road games in a row
