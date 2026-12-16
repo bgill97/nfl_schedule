@@ -65,7 +65,6 @@ for i, (a,h) in enumerate(games):
 
 #for each team, index of the game where they are away
 away_idx = {t: [i for i, (a, h) in enumerate(games) if a == t] for t in teams}
-print(f"Away index: {away_idx}")
 
 #number of away games team t plays in week w
 is_away = {(t, w): sum(x[i, w] for i in away_idx[t]) for t in teams for w in weeks}
@@ -74,6 +73,21 @@ is_away = {(t, w): sum(x[i, w] for i in away_idx[t]) for t in teams for w in wee
 for t in teams:
     for start in range(1,16):
         model.add(sum(is_away[t,w] for w in range(start, start + 4)) <= 3)
+
+#NY and LA constraints
+home_idx = {t: [i for i, (a, h) in enumerate(games) if h == t] for t in teams}
+
+shared_stadium = [("NYG","NYJ"),("LA","LAC")]
+
+for t1, t2 in shared_stadium:
+    for w in weeks:
+        model.add(
+            sum(x[i, w] for i in home_idx[t1]) +
+            sum(x[i, w] for i in home_idx[t2]) <= 1
+        )
+
+#Same opponent in consecutive weeks
+
 
 
 #solver
