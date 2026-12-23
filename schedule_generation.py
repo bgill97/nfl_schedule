@@ -129,7 +129,6 @@ for t in teams:
             rows.append([w,'-', '-', t, 'BYE', '-'])
 
 full_schedule = pd.DataFrame(rows, columns=["week","broadcast","time","away","@","home"])
-print(full_schedule.sort_values(["week","away"],ascending=True).to_string(index=False))
 
 
 #Constraints needed
