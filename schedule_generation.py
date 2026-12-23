@@ -95,9 +95,16 @@ for i, (a,h) in enumerate(games):
 for pair, idxs in games_by_pair.items():
     if len(idxs) == 2:
         g1, g2 = idxs
+        t1, t2 = tuple(pair)
+
         for w in range(1,18):
-            model.add(x[g1, w] + x[g2, w + 1] <= 1)
-            model.add(x[g2, w] + x[g1, w + 1] <= 1)
+            model.add(x[g1,w] + x[g2,w+1] <= 1)
+            model.add(x[g2,w] + x[g2,w+1] <= 1)
+
+        for w in range(1,17):
+            for t in (t1,t2):
+                model.add(x[g1,w] + x[g2, w+ 2] + bye[t,w+1] <= 2)
+                model.add(x[g2,w] + x[g1, w+ 2] + bye[t,w+1] <= 2)
 
 
 #solver
