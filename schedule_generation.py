@@ -3,6 +3,7 @@ import random as rand
 from ortools.sat.python import cp_model
 from home_away import opponents_by_team
 from fetch_standings import full_standings
+from collections import defaultdict
 
 cols = ["week","broadcast","time","away",'@',"home"]
 
@@ -87,7 +88,16 @@ for t1, t2 in shared_stadium:
         )
 
 #Same opponent in consecutive weeks
+games_by_pair = defaultdict(list)
+for i, (a,h) in enumerate(games):
+    games_by_pair[frozenset((a,h))].append(i)
 
+for pair, idxs in games_by_pair.items():
+    if len(idxs) == 2:
+        g1, g2 = idxs
+        for w in range(1,18):
+            model.add(x[g1, w] + x[g2, w + 1] <= 1)
+            model.add(x[g2, w] + x[g1, w + 1] <= 1)
 
 
 #solver
@@ -116,10 +126,7 @@ print(full_schedule.sort_values(["week","away"],ascending=True).to_string(index=
 
 
 #Constraints needed
-# No more than three road games in a row
-# Divisional games in week 18
 # Can't do SNF or MNF into TNF
-# NYG/NYJ and LAC/LA can't be home on the same day
 # can't play same opponent on consecutive weeks
 
 
